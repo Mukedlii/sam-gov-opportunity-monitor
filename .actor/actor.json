@@ -1,0 +1,52 @@
+{
+  "actorSpecification": 1,
+  "categories": [
+    "BUSINESS",
+    "AUTOMATION",
+    "DEVELOPER_TOOLS"
+  ],
+  "defaultRunOptions": {
+    "memoryMbytes": 1024
+  },
+  "description": "Reads SAM.gov's official public daily extract (no API key, no account) and returns ONLY new contract opportunities and amendments to already-published ones \u2014 the amendments SAM.gov's own alerts never flag. Filter by NAICS, PSC, set-aside, agency, state; schedule it for a daily delta.",
+  "dockerfile": "../Dockerfile",
+  "inputSchema": "./input_schema.json",
+  "meta": {
+    "description": "Pay-per-event: $0.005 feed-check per run + $0.002 per new notice + $0.010 per amendment delivered. Runs that find nothing new cost the $0.005 feed-check only."
+  },
+  "name": "sam-gov-opportunity-monitor",
+  "outputSchema": "./output_schema.json",
+  "pricingInfos": [
+    {
+      "pricingModel": "PAY_PER_EVENT",
+      "pricingPerEvent": {
+        "actorChargeEvents": {
+          "feed-check": {
+            "eventDescription": "One run that reads SAM.gov's official daily Contract Opportunities extract and diffs it against your saved search's previous state.",
+            "eventPriceUsd": 0.005,
+            "eventTitle": "Feed check",
+            "isPrimaryEvent": false
+          },
+          "notice-amended": {
+            "eventDescription": "One amendment delivered: a previously published notice whose deadline, description or terms changed, or that SAM.gov re-published as a new version under the same solicitation number.",
+            "eventPriceUsd": 0.01,
+            "eventTitle": "Amendment delivered",
+            "isPrimaryEvent": false
+          },
+          "notice-new": {
+            "eventDescription": "One new SAM.gov contract opportunity delivered, matching your filters and seen for the first time by your saved search.",
+            "eventPriceUsd": 0.002,
+            "eventTitle": "New notice delivered",
+            "isPrimaryEvent": true
+          }
+        }
+      }
+    }
+  ],
+  "readme": "../README.md",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "title": "SAM.gov Opportunities \u2014 New & Amended Notices Only (No API Key)",
+  "version": "1.0"
+}
